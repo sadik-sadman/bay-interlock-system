@@ -68,3 +68,8 @@ export interface JunctionRepository {
   commit(request: CommitRequest): Promise<number>;
   history(junctionId: string, filter: HistoryFilter): Promise<AuditRecord[]>;
 }
+
+/** Outbound port to the physical (here: simulated) signal controller. */
+export interface ControllerPort {
+  send(command: import('../domain/context.js').ControllerCommand): void;
+}

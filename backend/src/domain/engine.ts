@@ -14,7 +14,8 @@ export type EngineInput =
   | { type: 'TELEMETRY'; event: TelemetryEvent }
   | { type: 'CONTROLLER_RESPONSE'; commandId: string; result: ControllerResult; reportedSignals?: Signals }
   | { type: 'MANUAL_GREEN_REQUEST'; direction: Direction; operatorId: string; durationMs?: number }
-  | { type: 'RETURN_TO_AUTOMATIC'; operatorId: string };
+  | { type: 'RETURN_TO_AUTOMATIC'; operatorId: string }
+  | { type: 'FAIL_SAFE'; reason: string; details?: Record<string, unknown> };
 
 export interface Outcome {
   status: 'ACCEPTED' | 'REJECTED' | 'IGNORED';
@@ -65,6 +66,9 @@ export function reduce(previous: JunctionState, input: EngineInput, now: number)
       break;
     case 'RETURN_TO_AUTOMATIC':
       outcome = returnToAutomatic(ctx, input.operatorId);
+      break;
+    case 'FAIL_SAFE':
+      enterDegraded(ctx, input.reason, input.details);
       break;
   }
 
@@ -282,8 +286,9 @@ export function nextDeadline(s: JunctionState, now: number): number | null {
     if (s.stage === 'YELLOW') candidates.push(s.stageSince + s.timing.yellowMs);
     if (s.stage === 'ALL_RED') candidates.push(s.stageSince + s.timing.allRedMs);
     if (s.stage === 'GREEN' && s.phase && s.mode === 'AUTOMATIC' && vehiclesIn(s, otherPhase(s.phase)).length > 0) {
-      // Wait time keeps growing, so re-score once a second after min green.
-      candidates.push(Math.max(s.stageSince + s.timing.minGreenMs, now + 1_000));
+      // First check at the end of min green; after that wait time keeps growing, so re-score every second.
+      const minGreenEnd = s.stageSince + s.timing.minGreenMs;
+      candidates.push(minGreenEnd > now ? minGreenEnd : now + 1_000);
     }
   }
   return candidates.length ? Math.min(...candidates) : null;
