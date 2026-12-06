@@ -5,6 +5,7 @@ import type { Junction } from '../api/types';
 export type Connection = 'connecting' | 'live' | 'polling' | 'offline';
 
 const POLL_MS = 1_000;
+const STREAM_SILENCE_MS = 12_000;
 
 /**
  * Live junction state. Prefers Server-Sent Events; if the stream drops it falls back to
@@ -31,6 +32,7 @@ export function useJunction(id: string | null) {
     let source: EventSource | null = null;
     let poll: number | null = null;
     let retry: number | null = null;
+    let watchdog: number | null = null;
     let closed = false;
 
     const startPolling = () => {
@@ -53,22 +55,34 @@ export function useJunction(id: string | null) {
       poll = null;
     };
 
+    const fail = () => {
+      if (watchdog !== null) window.clearTimeout(watchdog);
+      watchdog = null;
+      source?.close();
+      source = null;
+      setConnection((c) => (c === 'offline' ? c : 'polling'));
+      startPolling();
+      if (!closed) retry = window.setTimeout(connect, 3_000);
+    };
+    // The server pings every 5 s. A proxy can keep a dead stream open, so silence counts as failure.
+    const alive = () => {
+      if (watchdog !== null) window.clearTimeout(watchdog);
+      watchdog = window.setTimeout(fail, STREAM_SILENCE_MS);
+    };
+
     const connect = () => {
       if (closed) return;
       source = new EventSource(`/api/junctions/${encodeURIComponent(id)}/stream`);
+      alive();
+      source.addEventListener('ping', alive);
       source.addEventListener('snapshot', (e) => {
+        alive();
         accept(JSON.parse((e as MessageEvent).data));
         setConnection('live');
         stopPolling();
       });
       source.addEventListener('audit', () => setAuditTick((t) => t + 1));
-      source.onerror = () => {
-        source?.close();
-        source = null;
-        setConnection((c) => (c === 'offline' ? c : 'polling'));
-        startPolling();
-        retry = window.setTimeout(connect, 3_000);
-      };
+      source.onerror = fail;
     };
 
     connect();
@@ -77,6 +91,7 @@ export function useJunction(id: string | null) {
       source?.close();
       stopPolling();
       if (retry !== null) window.clearTimeout(retry);
+      if (watchdog !== null) window.clearTimeout(watchdog);
     };
   }, [id, accept]);
 

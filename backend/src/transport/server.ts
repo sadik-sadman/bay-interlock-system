@@ -103,7 +103,8 @@ export function buildServer({ system, repo, ping, logger = true }: ServerDeps): 
       if (audit.length) write('audit', audit.length);
     };
     actor.on('change', onChange);
-    const heartbeat = setInterval(() => reply.raw.write(': keep-alive\n\n'), 15_000);
+    // A named ping (not a comment) lets the browser tell a dead stream from a quiet junction.
+    const heartbeat = setInterval(() => write('ping', Date.now()), 5_000);
     req.raw.on('close', () => {
       clearInterval(heartbeat);
       actor.off('change', onChange);

@@ -98,3 +98,30 @@ select, input { background: #0f172a; border: 1px solid var(--border); border-rad
 .notice-ok { border-color: #166534; }
 .notice-warn { border-color: #a16207; }
 .notice-error { border-color: #b91c1c; }
+
+.banner { padding: 10px 14px; border-radius: 8px; border: 1px solid; }
+.banner-error { background: #450a0a; border-color: #b91c1c; }
+.banner-warn { background: #422006; border-color: #a16207; }
+.stale { opacity: 0.6; pointer-events: none; }
+
+.junction-bar { display: flex; flex-direction: column; gap: 10px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tab { display: inline-flex; align-items: center; gap: 8px; }
+.tab.active { border-color: var(--accent); background: #0c2a44; }
+.tab.add { border-style: dashed; }
+.dot-mode { width: 9px; height: 9px; border-radius: 50%; display: inline-block; animation: none; }
+.create { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.create label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; }
+.create .full { flex-basis: 100%; margin: 0; }
+
+.audit-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.audit-head h2 { margin: 0 auto 0 0; }
+.audit-scroll { max-height: 380px; overflow: auto; }
+.audit table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.audit th { position: sticky; top: 0; background: var(--panel); text-align: left; color: var(--muted); }
+.audit th, .audit td { padding: 4px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.audit td.details { white-space: normal; color: var(--muted); max-width: 520px; }
+.ev-mode_changed td, .ev-command_rejected td { color: #fde68a; }
+.ev-telemetry_duplicate td, .ev-telemetry_stale td, .ev-controller_response_ignored td { color: #c4b5fd; }
+.ev-emergency_preemption_requested td, .ev-controller_ack_timeout td, .ev-controller_nack td, .ev-controller_offline td { color: #fda4af; }
+.head-label { fill: var(--muted); font-size: 9px; letter-spacing: 0.05em; }

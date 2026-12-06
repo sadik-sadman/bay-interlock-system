@@ -16,11 +16,12 @@ const LAYOUT: Record<Direction, { head: [number, number]; queue: [number, number
   WEST: { head: [120, 260], queue: [130, 185], step: [-22, 0], label: [30, 200] },
 };
 
-function Head({ x, y, desired, actual }: { x: number; y: number; desired: SignalState; actual: SignalState | null }) {
+function Head({ x, y, label, desired, actual }: { x: number; y: number; label: string; desired: SignalState; actual: SignalState | null }) {
   const mismatch = actual !== null && actual !== desired;
   return (
     <g transform={`translate(${x - 26},${y - 14})`}>
       <rect width="52" height="28" rx="6" fill="#0f172a" stroke={mismatch ? '#f97316' : '#334155'} strokeWidth={mismatch ? 2 : 1} />
+      <text x="26" y="-5" textAnchor="middle" className="head-label">{label}</text>
       <circle cx="14" cy="14" r="8" fill="none" stroke={COLOR[desired]} strokeWidth="3">
         <title>desired: {desired}</title>
       </circle>
@@ -49,7 +50,7 @@ export function Intersection({ junction }: { junction: Junction }) {
           const vehicles = queues[d].vehicles;
           return (
             <g key={d}>
-              <Head x={l.head[0]} y={l.head[1]} desired={desired[d]} actual={actual ? actual[d] : null} />
+              <Head x={l.head[0]} y={l.head[1]} label={d} desired={desired[d]} actual={actual ? actual[d] : null} />
               {vehicles.slice(0, 5).map((v, i) => (
                 <rect
                   key={v.vehicle_id}
