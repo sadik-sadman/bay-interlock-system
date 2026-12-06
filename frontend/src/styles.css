@@ -79,3 +79,22 @@ select, input { background: #0f172a; border: 1px solid var(--border); border-rad
 .scores th, .scores td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); }
 .scores tr.active td { color: var(--green); }
 .starving { color: var(--orange); font-size: 11px; }
+
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.controls fieldset { border: 1px solid var(--border); border-radius: 8px; margin: 0 0 12px; padding: 10px; }
+.controls legend { color: var(--muted); padding: 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.row:last-child { margin-bottom: 0; }
+.toggle { cursor: pointer; }
+.narrow { width: 70px; }
+.wide { width: 100%; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; margin: 4px 0 0; }
+.stress { margin: 10px 0 0; padding-left: 20px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 1.6; }
+
+.notices { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 10; max-width: 420px; }
+.notice { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; box-shadow: 0 6px 20px rgb(0 0 0 / 0.4); }
+.notice button { padding: 0 6px; background: none; border: none; font-size: 16px; }
+.notice-ok { border-color: #166534; }
+.notice-warn { border-color: #a16207; }
+.notice-error { border-color: #b91c1c; }
