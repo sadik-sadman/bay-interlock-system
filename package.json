@@ -1,0 +1,14 @@
+{
+  "name": "bay-interlock-system",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Factory Floor Traffic & Bay Interlock System",
+  "workspaces": ["backend", "frontend"],
+  "scripts": {
+    "dev:backend": "npm run dev -w backend",
+    "dev:frontend": "npm run dev -w frontend",
+    "build": "npm run build -w backend && npm run build -w frontend",
+    "test": "npm run test -w backend",
+    "db:check": "npm run db:check -w backend"
+  }
+}
