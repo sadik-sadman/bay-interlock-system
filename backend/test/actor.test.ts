@@ -2,9 +2,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createSystem, type System } from '../src/app/system.js';
 import { MemoryRepository } from '../src/persistence/memory-repository.js';
 import type { TelemetryEvent } from '../src/domain/telemetry.js';
+import { wait, waitFor } from './helpers.js';
 
 const FAST = { yellowMs: 50, allRedMs: 20, minGreenMs: 60, maxGreenMs: 1_000, ackTimeoutMs: 150, starvationMs: 2_000 };
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 let system: System | null = null;
 afterEach(() => {
@@ -52,13 +52,11 @@ describe('junction actor', () => {
 
   it('runs the clearance cycle on real non-blocking timers', async () => {
     const { actor } = await setup();
-    await wait(80);
-    expect(actor.snapshot().state.stage).toBe('GREEN');
+    await waitFor(() => actor.snapshot().state.stage === 'GREEN' && actor.snapshot().state.phase === 'NS');
     await actor.dispatch({ type: 'TELEMETRY', event: event(3, { direction: 'EAST' }) });
-    await wait(300);
-    const s = actor.snapshot().state;
-    expect(s.stage).toBe('GREEN');
-    expect(s.phase).toBe('EW');
+    await waitFor(() => actor.snapshot().state.stage === 'YELLOW');
+    await waitFor(() => actor.snapshot().state.stage === 'GREEN');
+    expect(actor.snapshot().state.phase).toBe('EW');
   });
 
   it('goes DEGRADED when the simulated controller goes offline', async () => {

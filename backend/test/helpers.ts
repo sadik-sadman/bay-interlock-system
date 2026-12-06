@@ -67,3 +67,14 @@ export class Sim {
     return this.log.flatMap((r) => r.audit.filter((a) => a.eventType === 'STAGE_CHANGED').map((a) => `${a.details.stage}:${a.details.phase ?? '-'}`));
   }
 }
+
+export const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Polls until check() is true, for tests that run on real timers. */
+export async function waitFor(check: () => boolean, timeoutMs = 3_000): Promise<void> {
+  const end = Date.now() + timeoutMs;
+  while (!check()) {
+    if (Date.now() > end) throw new Error('condition not met in time');
+    await wait(10);
+  }
+}
