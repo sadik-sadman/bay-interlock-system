@@ -2,8 +2,9 @@ import { StepContext, type AuditDraft, type ControllerCommand } from './context.
 import { chooseSwitch, choosePhaseFromAllRed, vehiclesIn } from './scheduler.js';
 import { ALL_RED, assertLegalTransition, assertSafe, findConflict, isAllRed, SafetyViolationError, signalsEqual, signalsFor } from './signals.js';
 import type { JunctionState } from './state.js';
+import { emergencyArrived, requestManualGreen, returnToAutomatic, vehicleLeft } from './overrides.js';
 import { applyTelemetry, type TelemetryEvent, type TelemetryOutcome } from './telemetry.js';
-import { otherPhase, type Phase, type Signals, type Stage } from './types.js';
+import { otherPhase, type Direction, type Phase, type Signals, type Stage } from './types.js';
 
 export type ControllerResult = 'ACK' | 'NACK' | 'OFFLINE';
 
@@ -11,7 +12,9 @@ export type EngineInput =
   | { type: 'TICK' }
   | { type: 'RECOVER' }
   | { type: 'TELEMETRY'; event: TelemetryEvent }
-  | { type: 'CONTROLLER_RESPONSE'; commandId: string; result: ControllerResult; reportedSignals?: Signals };
+  | { type: 'CONTROLLER_RESPONSE'; commandId: string; result: ControllerResult; reportedSignals?: Signals }
+  | { type: 'MANUAL_GREEN_REQUEST'; direction: Direction; operatorId: string; durationMs?: number }
+  | { type: 'RETURN_TO_AUTOMATIC'; operatorId: string };
 
 export interface Outcome {
   status: 'ACCEPTED' | 'REJECTED' | 'IGNORED';
@@ -43,11 +46,25 @@ export function reduce(previous: JunctionState, input: EngineInput, now: number)
       break;
     case 'TELEMETRY': {
       const telemetry = applyTelemetry(ctx, input.event);
+      const { event } = input;
+      if (telemetry === 'APPLIED' && event.type === 'VEHICLE_ARRIVED' && event.vehicleType === 'EMERGENCY') {
+        emergencyArrived(ctx, event.vehicleId, event.direction);
+      } else if (telemetry === 'APPLIED' && event.type === 'VEHICLE_ARRIVED') {
+        vehicleLeft(ctx, event.vehicleId); // re-arrival as a non-emergency vehicle
+      } else if (telemetry !== 'STALE' && event.type === 'VEHICLE_CLEARED') {
+        vehicleLeft(ctx, event.vehicleId);
+      }
       outcome = { status: telemetry === 'STALE' ? 'IGNORED' : 'ACCEPTED', telemetry };
       break;
     }
     case 'CONTROLLER_RESPONSE':
       outcome = handleControllerResponse(ctx, input.commandId, input.result, input.reportedSignals);
+      break;
+    case 'MANUAL_GREEN_REQUEST':
+      outcome = requestManualGreen(ctx, input);
+      break;
+    case 'RETURN_TO_AUTOMATIC':
+      outcome = returnToAutomatic(ctx, input.operatorId);
       break;
   }
 
