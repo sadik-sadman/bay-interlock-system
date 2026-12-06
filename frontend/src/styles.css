@@ -1,0 +1,81 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --panel: #111a2e;
+  --border: #23314d;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --green: #22c55e;
+  --yellow: #facc15;
+  --red: #ef4444;
+  --orange: #f97316;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-size: 14px;
+  background: var(--bg);
+  color: var(--text);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, select, input { font: inherit; color: inherit; }
+button {
+  background: #1e2a44; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.primary { background: #0c4a6e; border-color: #0369a1; }
+button.danger { background: #4c0519; border-color: #be123c; }
+button.busy { position: relative; color: transparent; }
+button.busy::after {
+  content: ''; position: absolute; inset: 0; margin: auto; width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid var(--text); border-top-color: transparent; animation: spin 0.7s linear infinite;
+}
+select, input { background: #0f172a; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes blink { 50% { opacity: 0.3; } }
+.blink { animation: blink 0.8s step-end infinite; }
+
+.app { max-width: 1400px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.topbar h1 { font-size: 20px; margin: 0 auto 0 0; }
+.conn { padding: 3px 8px; border-radius: 999px; font-size: 12px; text-transform: uppercase; border: 1px solid var(--border); }
+.conn-live { color: var(--green); border-color: var(--green); }
+.conn-polling { color: var(--yellow); border-color: var(--yellow); }
+.conn-offline { color: var(--red); border-color: var(--red); }
+.loading { color: var(--muted); }
+
+.grid { display: grid; grid-template-columns: minmax(300px, 460px) 1fr; gap: 16px; align-items: start; }
+.grid > .wide { grid-column: 1 / -1; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+.panel h2 { font-size: 15px; margin: 0 0 10px; }
+
+.intersection { margin: 0; }
+.intersection svg { width: 100%; height: auto; display: block; }
+.dir-label { fill: var(--text); font-size: 13px; font-weight: 600; }
+.center-label { fill: #e2e8f0; font-size: 11px; font-weight: 700; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; color: var(--muted); font-size: 12px; }
+.legend i { display: inline-block; width: 12px; height: 12px; vertical-align: -2px; margin-right: 4px; }
+.legend .ring { border: 2px solid var(--green); border-radius: 50%; }
+.legend .dot { background: var(--green); border-radius: 50%; }
+.legend .mismatch { border: 2px solid var(--orange); border-radius: 3px; }
+.legend .sq { border-radius: 3px; }
+
+.status-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.badge { padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 12px; letter-spacing: 0.04em; }
+.mode-automatic { background: #14532d; }
+.mode-manual { background: #1e3a8a; }
+.mode-emergency { background: #9f1239; animation: blink 1s step-end infinite; }
+.mode-degraded { background: #7c2d12; }
+.ctrl-online { background: #134e4a; }
+.ctrl-offline, .ctrl-fault { background: #7f1d1d; }
+.ctrl-unknown { background: #374151; }
+.status dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 12px; }
+.status dt { color: var(--muted); }
+.status dd { margin: 0; }
+.danger { color: #fda4af; }
+.scores { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.scores th, .scores td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); }
+.scores tr.active td { color: var(--green); }
+.starving { color: var(--orange); font-size: 11px; }
