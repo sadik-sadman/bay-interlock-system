@@ -9,6 +9,8 @@ let noticeId = 0;
 export function useActions() {
   const [busy, setBusy] = useState<Record<string, boolean>>({});
   const [notices, setNotices] = useState<Notice[]>([]);
+  /** Last command the backend rejected, shown as a banner until dismissed. */
+  const [rejection, setRejection] = useState<string | null>(null);
 
   const notify = useCallback((kind: Notice['kind'], text: string) => {
     const id = ++noticeId;
@@ -25,7 +27,10 @@ export function useActions() {
         if (text) notify('ok', text);
         return result;
       } catch (err) {
-        if (err instanceof ApiError) notify(err.offline ? 'error' : 'warn', `${err.code}: ${err.message}`);
+        if (err instanceof ApiError) {
+          notify(err.offline ? 'error' : 'warn', `${err.code}: ${err.message}`);
+          if (!err.offline) setRejection(`${err.code}: ${err.message}`);
+        }
         else notify('error', String(err));
         return undefined;
       } finally {
@@ -35,5 +40,5 @@ export function useActions() {
     [notify],
   );
 
-  return { busy, run, notices, notify, dismiss: (id: number) => setNotices((n) => n.filter((x) => x.id !== id)) };
+  return { busy, run, notices, notify, rejection, clearRejection: () => setRejection(null), dismiss: (id: number) => setNotices((n) => n.filter((x) => x.id !== id)) };
 }

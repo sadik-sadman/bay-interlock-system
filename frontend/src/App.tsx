@@ -61,6 +61,12 @@ export function App() {
           Live stream interrupted. Polling every second until it reconnects.
         </div>
       )}
+      {actions.rejection && (
+        <div className="banner banner-warn banner-dismiss" role="alert">
+          <span>Command rejected: {actions.rejection}</span>
+          <button aria-label="Dismiss" onClick={actions.clearRejection}>×</button>
+        </div>
+      )}
       {junction?.mode === 'DEGRADED' && (
         <div className="banner banner-error" role="alert">
           {junction.name} is DEGRADED ({junction.degraded_reason}). All signals are held RED. Get the controller to confirm ALL_RED, then reset to

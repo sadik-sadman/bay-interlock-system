@@ -125,3 +125,5 @@ select, input { background: #0f172a; border: 1px solid var(--border); border-rad
 .ev-telemetry_duplicate td, .ev-telemetry_stale td, .ev-controller_response_ignored td { color: #c4b5fd; }
 .ev-emergency_preemption_requested td, .ev-controller_ack_timeout td, .ev-controller_nack td, .ev-controller_offline td { color: #fda4af; }
 .head-label { fill: var(--muted); font-size: 9px; letter-spacing: 0.05em; }
+.banner-dismiss { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.banner-dismiss button { background: none; border: none; font-size: 16px; }
