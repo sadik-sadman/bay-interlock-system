@@ -30,6 +30,18 @@ npm run dev:backend     # API on http://localhost:3000
 npm run dev:frontend    # console on http://localhost:5173
 ```
 
+### Production build and deployment
+
+```bash
+npm run build     # compiles the backend and builds the console into frontend/dist
+npm start         # one process on PORT serves the API and the console
+```
+
+`render.yaml` deploys the whole system to Render's free tier as one web service plus a PostgreSQL database
+(Render dashboard → New → Blueprint → this repository). Migrations run and Junction A is seeded on first boot.
+Free services sleep when idle; the first request after a sleep takes about a minute, and the restart goes through
+the normal crash recovery path.
+
 On first start the backend seeds **Junction A**. More junctions can be created from the console or with
 `POST /api/junctions`. Nothing in the engine or UI is specific to Junction A.
 

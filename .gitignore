@@ -14,3 +14,4 @@ Thumbs.db
 *.tsbuildinfo
 # personal study notes (kept local, not part of the submission)
 notes/
+*.zip

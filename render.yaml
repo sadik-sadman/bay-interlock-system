@@ -1,0 +1,21 @@
+# Render Blueprint: one free web service (API + operator console) and one free PostgreSQL database.
+# Deploy: Render dashboard -> New -> Blueprint -> pick this repository.
+services:
+  - type: web
+    name: bay-interlock-system
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bay-interlock-db
+          property: connectionString
+databases:
+  - name: bay-interlock-db
+    plan: free
+    databaseName: bay_interlock
