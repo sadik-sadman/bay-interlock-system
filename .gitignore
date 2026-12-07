@@ -12,3 +12,5 @@ Thumbs.db
 # assessment brief is private to the candidate
 *.pdf
 *.tsbuildinfo
+# personal study notes (kept local, not part of the submission)
+notes/

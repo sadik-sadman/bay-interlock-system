@@ -6,7 +6,7 @@ rather hold every approach on red than show a state it cannot prove is safe.
 
 - **Backend:** TypeScript, Node.js, Fastify, PostgreSQL (`backend/`)
 - **Operator console:** React + Vite (`frontend/`)
-- **Docs:** [API reference](docs/API.md), [Postman collection](docs/postman_collection.json), [requirements in plain language](docs/REQUIREMENTS.md), [build plan](docs/PLAN.md)
+- **Docs:** [API reference](docs/API.md), [Postman collection](docs/postman_collection.json), [build plan](docs/PLAN.md)
 
 ## Quick start
 
@@ -94,7 +94,7 @@ it, drops that input and puts the junction into `DEGRADED` instead of crashing o
 
 ### Concurrency strategy
 
-> **Design decision (Shams):** one in-process actor per junction, with the database as the safety net.
+> **Design decision:** one in-process actor per junction, with the database as the safety net.
 
 1. **Per-junction actor (primary).** Every input for a junction goes through one FIFO mailbox
    (`backend/src/app/junction-actor.ts`). The next input starts only after the previous one is fully committed,
@@ -151,7 +151,7 @@ Every stage change sends a controller command. The next stage starts only after 
 
 ### Scoring formula
 
-> **Design decision (Shams):** weights and thresholds below.
+> **Design decision:** weights and thresholds below.
 
 ```
 score(phase) = 3 × queued_vehicles
@@ -187,7 +187,7 @@ sensor cannot make a vehicle look older than it is.
 
 ### Override and emergency policy
 
-> **Design decision (Shams):** the arbitration rules below.
+> **Design decision:** the arbitration rules below.
 
 **Emergency vehicles**
 - Preempt immediately, with no min-green wait, but always through YELLOW and ALL_RED.
@@ -215,7 +215,7 @@ sensor cannot make a vehicle look older than it is.
 
 ## 3. Crash Recovery Protocol
 
-> **Design decision (Shams):** recover by re-asserting, never by trusting old timers.
+> **Design decision:** recover by re-asserting, never by trusting old timers.
 
 ### What is persisted
 
