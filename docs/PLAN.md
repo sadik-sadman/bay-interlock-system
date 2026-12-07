@@ -4,7 +4,7 @@ The work is split into small chunks. Each chunk ends with passing tests, a commi
 
 | # | Chunk | Main files |
 |---|---|---|
-| 1 | Plan and reading guide | `docs/` |
+| 1 | Build plan | `docs/PLAN.md` |
 | 2 | Signals and safety invariants (no conflicting greens, legal transitions) | `backend/src/domain/signals.ts` |
 | 3 | Telemetry: dedup by event, out-of-order sequence numbers, queues never below 0 | `backend/src/domain/telemetry.ts` |
 | 4 | Scheduling score (queue size + priority + wait time + starvation) | `backend/src/domain/scheduler.ts` |
